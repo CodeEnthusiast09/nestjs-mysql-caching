@@ -1,0 +1,50 @@
+import { plainToInstance } from 'class-transformer';
+import { IsNumber, IsString, validateSync } from 'class-validator';
+
+class EnvironmentVariables {
+  @IsNumber()
+  DB_PORT: number;
+
+  @IsString()
+  DB_HOST: string;
+
+  @IsString()
+  DB_USERNAME: string;
+
+  @IsString()
+  DB_PASSWORD: string;
+
+  @IsString()
+  DB_DATABASE: string;
+}
+
+export function validate(config: Record<string, unknown>) {
+  // console.log('config: ', config);
+
+  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
+    enableImplicitConversion: true,
+  });
+  // console.log(validatedConfig);
+
+  const errors = validateSync(validatedConfig, {
+    skipMissingProperties: false,
+  });
+
+  if (errors.length > 0) {
+    throw new Error(errors.toString());
+  }
+
+  // if (errors.length > 0) {
+  //   const errorMessages = errors
+  //     .map((err: ValidationError) => {
+  //       const constraints = err.constraints
+  //         ? Object.values(err.constraints).join(', ')
+  //         : 'Unknown error';
+  //       return `${err.property}: ${constraints}`;
+  //     })
+  //     .join(' | ');
+  //   throw new Error(`Environment validation error(s): ${errorMessages}`);
+  // }
+
+  return validatedConfig;
+}
